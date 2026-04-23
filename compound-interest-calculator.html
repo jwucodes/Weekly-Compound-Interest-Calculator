@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Compound Interest Calculator</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: #0f0f13;
+      color: #e2e8f0;
+      min-height: 100vh;
+      padding: 32px 24px;
+    }
+
+    h1 {
+      text-align: center;
+      font-size: 1.75rem;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+      margin-bottom: 32px;
+      background: linear-gradient(135deg, #a78bfa, #60a5fa);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .card {
+      background: #1a1a24;
+      border: 1px solid #2a2a3a;
+      border-radius: 16px;
+      padding: 24px;
+    }
+
+    .inputs-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 20px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #7c8db5;
+      margin-bottom: 8px;
+    }
+
+    .input-wrap {
+      position: relative;
+    }
+
+    .input-prefix {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #7c8db5;
+      font-size: 0.95rem;
+      pointer-events: none;
+    }
+
+    input[type="number"] {
+      width: 100%;
+      background: #0f0f13;
+      border: 1px solid #2a2a3a;
+      border-radius: 10px;
+      color: #e2e8f0;
+      font-size: 1rem;
+      padding: 11px 12px 11px 28px;
+      outline: none;
+      transition: border-color 0.2s;
+      -moz-appearance: textfield;
+    }
+
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; }
+
+    input[type="number"]:focus { border-color: #7c3aed; }
+
+    .input-suffix {
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #7c8db5;
+      font-size: 0.85rem;
+      pointer-events: none;
+    }
+
+    input.no-prefix { padding-left: 12px; }
+
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 16px;
+    }
+
+    .stat-box {
+      background: #0f0f13;
+      border: 1px solid #2a2a3a;
+      border-radius: 12px;
+      padding: 16px;
+      text-align: center;
+    }
+
+    .stat-label {
+      font-size: 0.72rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #7c8db5;
+      margin-bottom: 6px;
+    }
+
+    .stat-value {
+      font-size: 1.4rem;
+      font-weight: 700;
+      color: #a78bfa;
+    }
+
+    .stat-value.green { color: #34d399; }
+    .stat-value.blue  { color: #60a5fa; }
+
+    .chart-wrap {
+      position: relative;
+      height: 320px;
+    }
+
+    .toggle-row {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .toggle-btn {
+      background: #0f0f13;
+      border: 1px solid #2a2a3a;
+      border-radius: 8px;
+      color: #7c8db5;
+      cursor: pointer;
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 6px 16px;
+      transition: all 0.15s;
+    }
+
+    .toggle-btn.active {
+      background: #7c3aed22;
+      border-color: #7c3aed;
+      color: #a78bfa;
+    }
+
+    .toggle-btn:hover { border-color: #7c3aed88; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Compound Interest Calculator</h1>
+
+    <div class="card">
+      <div class="inputs-grid">
+        <div>
+          <label>Initial Investment</label>
+          <div class="input-wrap">
+            <span class="input-prefix">$</span>
+            <input type="number" id="principal" value="1000" min="0" step="100">
+          </div>
+        </div>
+        <div>
+          <label>Weekly Interest Rate</label>
+          <div class="input-wrap">
+            <input type="number" id="weeklyRate" value="1" min="0" step="0.1" class="no-prefix">
+            <span class="input-suffix">%</span>
+          </div>
+        </div>
+        <div>
+          <label>Time Period (weeks)</label>
+          <div class="input-wrap">
+            <input type="number" id="weeks" value="52" min="1" max="520" step="1" class="no-prefix">
+            <span class="input-suffix">wks</span>
+          </div>
+        </div>
+        <div>
+          <label>Weekly Contribution</label>
+          <div class="input-wrap">
+            <span class="input-prefix">$</span>
+            <input type="number" id="contribution" value="0" min="0" step="10">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="stats-row" id="statsRow"></div>
+    </div>
+
+    <div class="card">
+      <div class="toggle-row" id="viewToggle" style="margin-bottom:20px">
+        <button class="toggle-btn active" data-view="weekly">Weekly</button>
+        <button class="toggle-btn" data-view="monthly">Monthly</button>
+        <button class="toggle-btn" data-view="yearly">Yearly</button>
+      </div>
+      <div class="chart-wrap">
+        <canvas id="chart"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const fmt = n => '$' + n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const fmtShort = n => {
+      if (n >= 1e6) return '$' + (n / 1e6).toFixed(2) + 'M';
+      if (n >= 1e3) return '$' + (n / 1e3).toFixed(1) + 'K';
+      return '$' + n.toFixed(2);
+    };
+
+    let chart = null;
+    let currentView = 'weekly';
+
+    function compute() {
+      const principal = parseFloat(document.getElementById('principal').value) || 0;
+      const weeklyRate = parseFloat(document.getElementById('weeklyRate').value) / 100 || 0;
+      const totalWeeks = parseInt(document.getElementById('weeks').value) || 1;
+      const contribution = parseFloat(document.getElementById('contribution').value) || 0;
+
+      const balances = [principal];
+      const principals = [principal];
+      let bal = principal;
+      let totalContrib = principal;
+
+      for (let w = 1; w <= totalWeeks; w++) {
+        bal = bal * (1 + weeklyRate) + contribution;
+        totalContrib += contribution;
+        balances.push(bal);
+        principals.push(totalContrib);
+      }
+
+      const finalBalance = bal;
+      const totalInterest = finalBalance - totalContrib;
+      const totalReturn = principal > 0 ? ((finalBalance - principal) / principal * 100) : 0;
+      const annualEquiv = (Math.pow(1 + weeklyRate, 52) - 1) * 100;
+
+      // Update stats
+      document.getElementById('statsRow').innerHTML = `
+        <div class="stat-box">
+          <div class="stat-label">Final Balance</div>
+          <div class="stat-value">${fmtShort(finalBalance)}</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Interest Earned</div>
+          <div class="stat-value green">${fmtShort(totalInterest)}</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Total Contributed</div>
+          <div class="stat-value blue">${fmtShort(totalContrib)}</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Total Return</div>
+          <div class="stat-value">${totalReturn.toFixed(1)}%</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">APY (Equiv.)</div>
+          <div class="stat-value green">${annualEquiv.toFixed(2)}%</div>
+        </div>
+      `;
+
+      drawChart(balances, principals, totalWeeks);
+    }
+
+    function aggregateData(balances, principals, totalWeeks, view) {
+      if (view === 'weekly') {
+        return {
+          labels: balances.map((_, i) => `Wk ${i}`),
+          balance: balances,
+          principal: principals
+        };
+      }
+      if (view === 'monthly') {
+        const step = 4; // ~4 weeks per month
+        const labels = [], bal = [], pri = [];
+        for (let i = 0; i <= totalWeeks; i += step) {
+          labels.push(`Mo ${Math.round(i / 4)}`);
+          bal.push(balances[i]);
+          pri.push(principals[i]);
+        }
+        if (labels[labels.length - 1] !== `Mo ${Math.round(totalWeeks / 4)}`) {
+          labels.push(`Mo ${Math.round(totalWeeks / 4)}`);
+          bal.push(balances[totalWeeks]);
+          pri.push(principals[totalWeeks]);
+        }
+        return { labels, balance: bal, principal: pri };
+      }
+      // yearly
+      const labels = [], bal = [], pri = [];
+      for (let i = 0; i <= totalWeeks; i += 52) {
+        labels.push(`Yr ${Math.round(i / 52)}`);
+        bal.push(balances[i]);
+        pri.push(principals[i]);
+      }
+      if (totalWeeks % 52 !== 0) {
+        labels.push(`Wk ${totalWeeks}`);
+        bal.push(balances[totalWeeks]);
+        pri.push(principals[totalWeeks]);
+      }
+      return { labels, balance: bal, principal: pri };
+    }
+
+    let lastBalances, lastPrincipals, lastTotalWeeks;
+
+    function drawChart(balances, principals, totalWeeks) {
+      lastBalances = balances;
+      lastPrincipals = principals;
+      lastTotalWeeks = totalWeeks;
+      renderChart();
+    }
+
+    function renderChart() {
+      const { labels, balance, principal } = aggregateData(lastBalances, lastPrincipals, lastTotalWeeks, currentView);
+
+      const ctx = document.getElementById('chart').getContext('2d');
+
+      if (chart) chart.destroy();
+
+      chart = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels,
+          datasets: [
+            {
+              label: 'Total Balance',
+              data: balance,
+              borderColor: '#a78bfa',
+              backgroundColor: 'rgba(167, 139, 250, 0.12)',
+              borderWidth: 2.5,
+              pointRadius: labels.length > 60 ? 0 : 3,
+              pointHoverRadius: 5,
+              fill: true,
+              tension: 0.4
+            },
+            {
+              label: 'Amount Invested',
+              data: principal,
+              borderColor: '#60a5fa',
+              backgroundColor: 'rgba(96, 165, 250, 0.07)',
+              borderWidth: 2,
+              borderDash: [5, 4],
+              pointRadius: 0,
+              pointHoverRadius: 4,
+              fill: true,
+              tension: 0.4
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: {
+              labels: { color: '#7c8db5', font: { size: 12 }, usePointStyle: true, pointStyleWidth: 14 }
+            },
+            tooltip: {
+              backgroundColor: '#1a1a24',
+              borderColor: '#2a2a3a',
+              borderWidth: 1,
+              titleColor: '#e2e8f0',
+              bodyColor: '#a0aec0',
+              padding: 12,
+              callbacks: {
+                label: ctx => ` ${ctx.dataset.label}: ${fmt(ctx.parsed.y)}`
+              }
+            }
+          },
+          scales: {
+            x: {
+              ticks: { color: '#7c8db5', font: { size: 11 }, maxTicksLimit: 12 },
+              grid: { color: '#2a2a3a' }
+            },
+            y: {
+              ticks: { color: '#7c8db5', font: { size: 11 }, callback: v => fmtShort(v) },
+              grid: { color: '#2a2a3a' }
+            }
+          }
+        }
+      });
+    }
+
+    // View toggle
+    document.getElementById('viewToggle').addEventListener('click', e => {
+      const btn = e.target.closest('.toggle-btn');
+      if (!btn) return;
+      currentView = btn.dataset.view;
+      document.querySelectorAll('.toggle-btn').forEach(b => b.classList.toggle('active', b === btn));
+      if (lastBalances) renderChart();
+    });
+
+    // Live update on input change
+    document.querySelectorAll('input[type="number"]').forEach(el => {
+      el.addEventListener('input', compute);
+    });
+
+    compute();
+  </script>
+</body>
+</html>
